@@ -1,11 +1,10 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 # Author: Jonathan Meyer
 # Simplified from logic developed by Alexey Vasiliev
 # https://github.com/le0pard/pgtune/blob/master/source/javascripts/pgtune.coffee
 
 from collections import OrderedDict
-from distutils.util import strtobool
 from os import getenv
 
 import math
@@ -16,7 +15,7 @@ CONNECTIONS = int(getenv('CONNECTIONS', '200'))
 STATISTICS_TARGET = int(getenv('STATISTICS_TARGET', '1000'))
 CONF_FILE = getenv('CONF_FILE', '%s/postgresql.conf' % getenv('PGDATA', '/var/lib/postgresql/data'))
 OUTPUT_FILE = getenv('OUTPUT_FILE', CONF_FILE)
-FORCE_PGTUNE = bool(strtobool(getenv('FORCE_PGTUNE', 'False')))
+FORCE_PGTUNE = getenv('FORCE_PGTUNE', 'False').lower() in ('y', 'yes', 't', 'true', 'on', '1')
 PGTUNED_STRING = '# pgtuned = \'true\''
 
 # Constants for computation
@@ -134,7 +133,7 @@ with open(CONF_FILE) as conf_file:
     else:
         full_config = conf_file.read()
         if PGTUNED_STRING in full_config:
-            print 'Configuration has already been tuned.'
+            print('Configuration has already been tuned.')
         else:
             conf_file.seek(0)
             set_config(conf_file, OUTPUT_FILE, CONFIGS)
