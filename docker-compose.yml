@@ -14,13 +14,14 @@ services:
       - POSTGRES_USER=catmaid
       - POSTGRES_PASSWORD=catmaid_password
       - POSTGRES_DB=catmaid
+      #- DB_SUPERUSER=catmaid
       # By default, 50 connections are assumed.
       - DB_CONNECTIONS=50
       # By default, the database is only tuned on initial startup. To force a
       # new tuning, set DB_FORCE_TUNE=true.
       - DB_FORCE_TUNE=false
       # Allow database updates
-      #- DB_UPDATE=false
+      #- DB_UPDATE=true
       #
       # Enable initial tuning
       # - DB_TUNE=true
@@ -35,6 +36,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./volumes/app/static:/home/django/static
+      #- ./volumes/app/cloud-volume:/opt/cloud-volume
       - ./volumes/app/run:/var/run/catmaid:rw
       - /etc/localtime:/etc/localtime:ro
       - ./volumes/app/export:/data/export
