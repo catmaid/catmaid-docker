@@ -71,16 +71,25 @@ install_postgres() {
   set -e; \
     \
     dpkgArch="$(dpkg --print-architecture)"; \
+    \
+  # reuse the base image's PGDG source (Debian codename and signing key), but
+  # add the component of the requested Postgres version
+    aptRepo="$(sed -En 's/^deb (.*-pgdg main).*$/\1/p' /etc/apt/sources.list.d/pgdg.list | head -n1)"; \
+    if [ -z "$aptRepo" ]; then \
+      . /etc/os-release; \
+      aptRepo="http://apt.postgresql.org/pub/repos/apt/ ${VERSION_CODENAME}-pgdg main"; \
+    fi; \
+    \
     case "$dpkgArch" in \
       amd64|i386|ppc64el) \
   # arches officialy built by upstream
-        echo "deb http://apt.postgresql.org/pub/repos/apt/ bullseye-pgdg main $PG_MAJOR" > /etc/apt/sources.list.d/pgdg.list; \
+        echo "deb $aptRepo $PG_MAJOR" > /etc/apt/sources.list.d/pgdg.list; \
         apt-get update; \
         ;; \
       *) \
   # we're on an architecture upstream doesn't officially build for
   # let's build binaries from their published source packages
-        echo "deb-src http://apt.postgresql.org/pub/repos/apt/ bullseye-pgdg main $PG_MAJOR" > /etc/apt/sources.list.d/pgdg.list; \
+        echo "deb-src $aptRepo $PG_MAJOR" > /etc/apt/sources.list.d/pgdg.list; \
         \
         tempDir="$(mktemp -d)"; \
         cd "$tempDir"; \
